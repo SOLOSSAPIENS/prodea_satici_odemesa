@@ -1,0 +1,1994 @@
+CLASS zprod_cl_odeme_02 DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC .
+
+  PUBLIC SECTION.
+    CONSTANTS ms LIKE if_abap_behv_message=>severity VALUE if_abap_behv_message=>severity ##NO_TEXT.
+    TYPES :
+      tt_create        TYPE TABLE FOR CREATE zprod_odeme_r_012,
+
+      tt_mapped        TYPE RESPONSE FOR MAPPED EARLY zprod_odeme_r_012,
+      tt_failed        TYPE RESPONSE FOR FAILED EARLY zprod_odeme_r_012,
+      tt_reported      TYPE RESPONSE FOR REPORTED EARLY zprod_odeme_r_012,
+
+      tt_save          TYPE RESPONSE FOR REPORTED LATE zprod_odeme_r_012,
+      tt_result        TYPE TABLE FOR READ RESULT zprod_odeme_r_012,
+      tt_key           TYPE TABLE FOR READ IMPORT zprod_odeme_r_012,
+*      tt_keys          TYPE TABLE FOR INSTANCE FEATURES KEY zprod_odeme_r_012\\vp,
+*      tt_request       TYPE STRUCTURE FOR INSTANCE FEATURES REQUEST zprod_odeme_r_012\\vp,
+*      tt_result_ıns    TYPE TABLE FOR INSTANCE FEATURES RESULT zprod_odeme_r_012\\vp,
+      tt_update        TYPE TABLE FOR UPDATE zprod_odeme_r_012,
+      tt_failed_late   TYPE RESPONSE FOR FAILED LATE zprod_odeme_r_012,
+      tt_reported_late TYPE RESPONSE FOR REPORTED LATE zprod_odeme_r_012,
+      tt_edit_keys     TYPE TABLE FOR ACTION IMPORT zprod_odeme_r_012~edit,
+
+      tt_keys_action   TYPE TABLE FOR ACTION IMPORT zprod_odeme_r_012\\vp~onay,
+*      tt_result_action TYPE TABLE FOR ACTION RESULT  zprod_odeme_r_012\\vp~onay,
+
+*      tt_keys_cıkar    TYPE TABLE FOR ACTION IMPORT zprod_odeme_r_012\\vp~cikar,
+*      tt_result_cıkar  TYPE TABLE FOR ACTION RESULT zprod_odeme_r_012\\vp~cikar,
+
+      tt_keys_red      TYPE TABLE FOR ACTION IMPORT zprod_odeme_r_012\\vp~red,
+*      tt_result_red    TYPE TABLE FOR ACTION RESULT zprod_odeme_r_012\\vp~red,
+
+*      tt_keys_tnt      TYPE TABLE FOR ACTION IMPORT zprod_odeme_r_012\\vp~popup_tnt,
+*      tt_result_tnt    TYPE TABLE FOR ACTION RESULT zprod_odeme_r_012\\vp~popup_tnt,
+
+      tt_keys_pred     TYPE TABLE FOR ACTION IMPORT zprod_odeme_r_012\\vp~popup_red,
+      tt_result_pred   TYPE TABLE FOR ACTION RESULT zprod_odeme_r_012\\vp~popup_red,
+
+*      tt_keys_manuel   TYPE TABLE FOR ACTION IMPORT zprod_odeme_r_012\\vp~manuel,
+*      tt_result_manuel TYPE TABLE FOR ACTION RESULT zprod_odeme_r_012\\vp~manuel,
+*
+*      tt_keys_sılme    TYPE TABLE FOR ACTION IMPORT zprod_odeme_r_012\\vp~silme,
+*      tt_result_sılme  TYPE TABLE FOR ACTION RESULT zprod_odeme_r_012\\vp~silme,
+*
+*      tt_keys_iban     TYPE TABLE FOR ACTION IMPORT zprod_odeme_r_012\\vp~popup_iban,
+*      tt_result_iban   TYPE TABLE FOR ACTION RESULT zprod_odeme_r_012\\vp~popup_iban,
+
+
+      BEGIN OF tys_rol,
+        bukrs TYPE zprod_odeme_r_012-bukrs,
+        belnr TYPE zprod_odeme_r_012-belnr,
+        gjahr TYPE zprod_odeme_r_012-gjahr,
+        buzei TYPE zprod_odeme_r_012-buzei,
+        rol   TYPE zprod_odeme_r_012-rol,
+        type  TYPE zprod_odeme_r_012-type,
+      END OF tys_rol,
+
+      BEGIN OF tys_error,
+        message TYPE c LENGTH 100,
+      END OF tys_error,
+
+      tyt_error  TYPE TABLE OF tys_error,
+      tyt_rol    TYPE TABLE OF tys_rol,
+
+*      BEGIN OF tys_adress,
+*        defaultemailaddress TYPE LINE OF /prod/odeme_tt_01,
+*      END OF tys_adress,
+
+      tyt_adress TYPE TABLE OF puser002.
+
+
+    "Create Constructor
+    CLASS-METHODS get_instance RETURNING VALUE(ro_instance) TYPE REF TO zprod_cl_odeme_02.
+
+
+    "Class Method
+    METHODS :
+      earlynumbering_create
+        IMPORTING entities TYPE tt_create
+        CHANGING  mapped   TYPE tt_mapped
+                  failed   TYPE tt_failed
+                  reported TYPE tt_reported,
+
+      onay
+        IMPORTING keys     TYPE tt_keys_action
+        CHANGING
+*        result   TYPE tt_result_action
+                  mapped   TYPE tt_mapped
+                  failed   TYPE tt_failed
+                  reported TYPE tt_reported,
+
+
+*      cikar
+*        IMPORTING keys     TYPE tt_keys_cıkar
+*        CHANGING  result   TYPE tt_result_cıkar
+*                  mapped   TYPE tt_mapped
+*                  failed   TYPE tt_failed
+*                  reported TYPE tt_reported,
+*      silme
+*        IMPORTING keys     TYPE tt_keys_silme
+*        CHANGING  result   TYPE tt_result_silme
+*                  mapped   TYPE tt_mapped
+*                  failed   TYPE tt_failed
+*                  reported TYPE tt_reported,
+
+      kontrol
+        IMPORTING out     TYPE   zprod_odeme_r_012
+        CHANGING  error   TYPE c
+                  message TYPE tyt_error OPTIONAL,
+
+      send_mail
+        IMPORTING statu TYPE c,
+
+      get_adress
+        IMPORTING statu  TYPE c
+        CHANGING  pt_rol TYPE tyt_rol
+                  adress TYPE tyt_adress,
+
+      red
+        IMPORTING keys     TYPE  tt_keys_red
+        CHANGING
+*        result   TYPE tt_result_red
+                  mapped   TYPE tt_mapped
+                  failed   TYPE tt_failed
+                  reported TYPE tt_reported,
+
+
+*      popup_tnt
+*        IMPORTING keys     TYPE tt_keys_tnt
+*        CHANGING
+*                  result   TYPE tt_result_tnt
+*                  mapped   TYPE tt_mapped
+*                  failed   TYPE tt_failed
+*                  reported TYPE tt_reported,
+
+*      manuel
+*        IMPORTING keys     TYPE tt_keys_manuel
+*        CHANGING
+*                  result   TYPE tt_result_manuel
+*                  mapped   TYPE tt_mapped
+*                  failed   TYPE tt_failed
+*                  reported TYPE tt_reported,
+
+
+*      popup_iban
+*        IMPORTING keys     TYPE tt_keys_iban
+*        CHANGING
+*                  result   TYPE tt_result_iban
+*                  mapped   TYPE tt_mapped
+*                  failed   TYPE tt_failed
+*                  reported TYPE tt_reported,
+
+      popup_red
+        IMPORTING keys     TYPE tt_keys_pred
+        CHANGING
+                  result   TYPE tt_result_pred
+                  mapped   TYPE tt_mapped
+                  failed   TYPE tt_failed
+                  reported TYPE tt_reported,
+
+
+      get_instance_features,
+*        IMPORTING keys               TYPE tt_keys
+*                  requested_features TYPE tt_request
+*        CHANGING  result             TYPE tt_result_ıns
+*                  failed             TYPE tt_failed
+*                  reported           TYPE tt_reported,
+
+*      edit
+*        IMPORTING keys     TYPE tt_edit_keys
+*        CHANGING  mapped   TYPE tt_mapped
+*                  failed   TYPE  tt_failed
+*                  reported TYPE  tt_reported,
+
+      savedata  CHANGING    reported    TYPE tt_save,
+
+      read
+        IMPORTING keys     TYPE  tt_key
+        CHANGING  result   TYPE  tt_result
+                  failed   TYPE tt_failed
+                  reported TYPE tt_reported   ,
+
+      update
+        IMPORTING entities TYPE tt_update
+        CHANGING  mapped   TYPE tt_mapped
+                  failed   TYPE tt_failed
+                  reported TYPE  tt_reported  ,
+
+      check_before_save
+        CHANGING failed   TYPE tt_failed_late
+                 reported TYPE tt_reported_late,
+
+      create
+        IMPORTING entities TYPE  tt_create
+        CHANGING  mapped   TYPE  tt_mapped
+                  failed   TYPE  tt_failed
+                  reported TYPE  tt_reported.
+
+    METHODS new_message
+      IMPORTING
+        !id        TYPE symsgid
+        !number    TYPE symsgno
+        !severity  TYPE if_abap_behv_message=>t_severity
+        !v1        TYPE simple OPTIONAL
+        !v2        TYPE simple OPTIONAL
+        !v3        TYPE simple OPTIONAL
+        !v4        TYPE simple OPTIONAL
+      RETURNING
+        VALUE(obj) TYPE REF TO if_abap_behv_message .
+    METHODS new_message_with_text
+      IMPORTING
+        !severity  TYPE if_abap_behv_message=>t_severity DEFAULT if_abap_behv_message=>severity-error
+        !text      TYPE csequence OPTIONAL
+      RETURNING
+        VALUE(obj) TYPE REF TO if_abap_behv_message .
+
+
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+
+    CLASS-DATA : mo_instance TYPE REF TO zprod_cl_odeme_02,
+                 gt_data     TYPE STANDARD TABLE OF zprod_odeme_r_012,
+                 gs_rol      TYPE /prod/odeme_t_02,
+                 gt_mail     TYPE TABLE OF zprod_odeme_r_012,
+                 gv_error    TYPE c,
+                 gv_iban     TYPE c,
+                 gv_red      TYPE c.
+ENDCLASS.
+
+
+
+CLASS zprod_cl_odeme_02 IMPLEMENTATION.
+  METHOD kontrol.
+
+    IF gv_red IS NOT INITIAL.
+      CLEAR gv_red.
+      EXIT.
+    ENDIF.
+
+    IF out-ibanp IS INITIAL AND gs_rol-bank IS NOT INITIAL.
+      APPEND VALUE #( message = 'Gönderilecek IBAN Boş  Olamaz' ) TO message.
+      error = abap_true.
+    ENDIF.
+
+    IF out-purpose IS INITIAL.
+      APPEND VALUE #( message = 'Banka Açıklaması Boş Olamaz' ) TO message.
+      error = abap_true.
+    ENDIF.
+
+    IF out-iban IS INITIAL.
+      APPEND VALUE #( message = 'Ödenecek IBAN Boş  Olamaz' ) TO message.
+      error = abap_true.
+
+    ENDIF.
+
+*    IF out-tanitici IS INITIAL AND out-durum NE 'O'.
+*      APPEND VALUE #( message = 'Tanıtıcı Boş Olamaz' ) TO message.
+*      error = abap_true.
+*    ENDIF.
+*
+*    IF out-tanitici_tanim IS INITIAL AND out-durum NE 'O'.
+*      APPEND VALUE #( message = 'Tanıtıcı Tanımı Boş Olamaz' ) TO message.
+*      error = abap_true.
+*    ENDIF.
+
+    SELECT COUNT( * ) FROM /prod/odeme_t_03 WHERE tanitici = @out-tanitici AND rol GT @out-rol AND onay EQ 'X'.
+    IF sy-subrc EQ 0.
+      APPEND VALUE #( message = 'Tanıtıcının Üst Onayı Bulunmakta' ) TO message.
+      error = abap_true.
+    ENDIF.
+
+*    IF out-onay_tutar IS INITIAL.
+*      APPEND VALUE #( message = 'Onay Tutar Boş Olamaz' ) TO message.
+*      error = abap_true.
+*    ENDIF.
+
+*    IF out-para_birimi IS INITIAL.
+*      APPEND VALUE #( message = 'Ödeme Para Birimi Boş Olamaz' ) TO message.
+*      error = abap_true.
+*    ENDIF.
+
+    IF out-zlspr EQ 'A' OR out-zlspr EQ 'B'.
+      APPEND VALUE #( message = 'Belgede ödeme blokajı bulunmaktadır' ) TO message.
+      error = abap_true.
+    ENDIF.
+
+    IF out-loevm EQ 'X'.
+      APPEND VALUE #( message = 'Cari için silme işareti bulunmaktadır' ) TO message.
+      error = abap_true.
+    ENDIF.
+
+    IF out-sperr EQ 'X'.
+      APPEND VALUE #( message = 'Cari için kayıt blokajı bulunmakta.' ) TO message.
+      error = abap_true.
+    ENDIF.
+
+    IF out-zahls EQ 'A' OR out-zahls EQ 'B'.
+      APPEND VALUE #( message = 'Cari için ödeme blokajı bulunmakta.' ) TO message.
+      error = abap_true.
+    ENDIF.
+
+*    IF out-para_birimi IS NOT INITIAL AND out-ibanp IS NOT INITIAL.
+*      SELECT COUNT( * ) FROM /prod/odeme_t_04  WHERE bukrs eq @out-bukrs AND waers EQ @out-para_birimi AND iban EQ @out-ibanp.
+*      IF sy-subrc NE 0.
+*        APPEND VALUE #( message = 'Ödenecek Para birimi ile Gönderilecek IBAN Para birimi uyuşmamaktadır.' ) TO message.
+*        error = abap_true.
+*      ENDIF.
+*    ENDIF.
+
+*    IF ( out-para_birimi IS NOT INITIAL AND out-belnr+0(1) NE 'M' ).
+*
+*      SELECT COUNT(*) FROM /prod/odeme_r_003
+*         WHERE iban = @out-iban.
+*      IF sy-subrc NE 0.
+*        APPEND VALUE #( message = 'Ödenecek IBAN Hatalı.' ) TO message.
+*        error = abap_true.
+*      ENDIF.
+*
+*    ENDIF.
+
+
+    IF ( out-para_birimi IS NOT INITIAL AND out-lifnr IS NOT INITIAL ) .
+
+      SELECT COUNT( * )
+          FROM lfa1 AS a
+    INNER JOIN lfbk AS b
+            ON a~lifnr EQ b~lifnr
+    INNER JOIN lfb1 AS c
+            ON a~lifnr EQ c~lifnr
+           AND c~bukrs EQ @out-bukrs
+    INNER JOIN tiban AS d
+            ON b~banks EQ d~banks
+           AND b~bankn EQ d~bankn
+           AND b~bankl EQ d~bankl
+           AND b~bkont EQ d~bkont
+           AND b~bkref EQ @out-para_birimi
+         WHERE b~lifnr EQ @out-lifnr
+           AND d~iban  EQ @out-iban
+           AND b~bkref EQ @out-para_birimi.
+      IF sy-subrc NE 0.
+        APPEND VALUE #( message = 'Ödenecek Para birimi ile Alıcı IBAN Para birimi uyuşmamaktadır.' ) TO message.
+        error = abap_true.
+      ENDIF.
+
+    ELSEIF out-para_birimi IS NOT INITIAL AND out-kunnr IS NOT INITIAL.
+
+      SELECT COUNT( * )
+           FROM kna1 AS a
+     INNER JOIN knbk AS b
+             ON a~kunnr EQ b~kunnr
+     INNER JOIN knb1 AS c
+             ON a~kunnr EQ c~kunnr
+            AND c~bukrs EQ @out-bukrs
+     INNER JOIN tiban AS d
+             ON b~banks EQ d~banks
+            AND b~bankn EQ d~bankn
+            AND b~bankl EQ d~bankl
+            AND b~bkont EQ d~bkont
+            AND b~bkref EQ @out-para_birimi
+          WHERE b~kunnr EQ @out-kunnr
+            AND d~iban  EQ @out-iban
+            AND b~bkref EQ @out-para_birimi.
+      IF sy-subrc NE 0.
+        APPEND VALUE #( message = 'Ödenecek Para birimi ile Alıcı IBAN Para birimi uyuşmamaktadır.' ) TO message.
+        error = abap_true.
+      ENDIF.
+
+    ELSE.
+
+      SELECT COUNT( * ) FROM /prod/odeme_t_15
+                   WHERE hkont EQ @out-hkont
+                     AND waers EQ @out-para_birimi
+                     AND bukrs EQ @out-bukrs.
+      IF sy-subrc NE 0.
+        APPEND VALUE #( message = 'Ödenecek Para birimi ile Alıcı IBAN Para birimi uyuşmamaktadır.' ) TO message.
+        error = abap_true.
+      ENDIF.
+
+    ENDIF.
+
+*    IF out-onay_tutar GT out-wrbtr.
+*      APPEND VALUE #( message = 'Onay Tutar Borçtan Büyük Olamaz!' ) TO message.
+*      error = abap_true.
+*    ENDIF.
+
+*    IF NOT ( ( out-waers EQ out-para_birimi ) OR ( out-para_birimi EQ 'TRY' ) ).
+*      APPEND VALUE #( message = 'Fatura Para Birimi ya da Local para birimi giriniz' ) TO message.
+*      error = abap_true.
+*    ENDIF.
+
+  ENDMETHOD.
+
+
+
+
+  METHOD popup_red.
+    DATA :lt_update TYPE TABLE FOR UPDATE zprod_odeme_r_012.
+*      lv_note1  TYPE /prod/vp_a_001-iban.
+
+    READ ENTITIES OF zprod_odeme_r_012 IN LOCAL MODE
+        ENTITY vp
+        ALL FIELDS WITH
+        CORRESPONDING #( keys )
+        RESULT DATA(lt_rapor).
+
+
+    lt_update = VALUE #( BASE lt_update
+                             FOR ls_invoice_entity IN lt_rapor
+                                ( %tky        = ls_invoice_entity-%tky
+                                  %data       = ls_invoice_entity-%data ) ).
+
+*lt_update = VALUE #( FOR ls_invoice IN lt_rapor
+*                         ( %tky    = ls_invoice-%tky
+*                           note1   = keys[ 1 ]-%param-note1
+*                           %control = VALUE #( note1 = if_abap_behv=>mk-on ) ) ).
+
+    LOOP AT lt_update ASSIGNING FIELD-SYMBOL(<fs_data>).
+      <fs_data>-note1     = keys[ 1 ]-%param-note1.
+      <fs_data>-%control-note1 = if_abap_behv=>mk-on.
+    ENDLOOP.
+
+    "ön onay yapması diye
+*    CLEAR gv_iban.
+*    gv_iban = abap_true.
+*    gv_red  = abap_true.
+
+    MODIFY ENTITIES OF zprod_odeme_r_012
+    IN LOCAL MODE
+    ENTITY vp
+    UPDATE  FROM lt_update
+    MAPPED DATA(ls_mapped)
+    REPORTED DATA(ls_reported)
+    FAILED DATA(ls_failed).
+
+    mapped = CORRESPONDING #( DEEP ls_mapped ).
+    reported = CORRESPONDING #( DEEP ls_reported ).
+    failed = CORRESPONDING #( DEEP ls_failed ).
+
+    INSERT VALUE #(
+      %key = keys[ 1 ]-%key
+      %msg = new_message(
+               id       = '/PROD/ODEME01'
+               number   = '111'
+               severity = if_abap_behv_message=>severity-success
+               v2 = keys[ 1 ]-belnr ) ) INTO TABLE reported-vp.
+  ENDMETHOD.
+
+
+
+  METHOD get_adress.
+    DATA :
+     ls_rol TYPE tys_rol.
+
+    IF statu EQ 'O'.
+
+      CHECK pt_rol IS NOT INITIAL.
+
+      SELECT
+        a~bname,
+        a~smtp_addr
+      FROM puser002 AS a
+      INNER JOIN /prod/odeme_t_02 AS b
+              ON a~bname EQ b~bname
+         FOR ALL ENTRIES IN @pt_rol
+       WHERE b~rol   EQ @pt_rol-rol
+         AND b~bukrs EQ @pt_rol-bukrs
+         AND b~type  EQ @pt_rol-type
+         AND b~datab LE @sy-datum
+         AND b~datbi GE @sy-datum
+*       AND b~vekalet NE @abap_true
+        INTO CORRESPONDING
+      FIELDS OF TABLE @adress.
+
+
+      SELECT
+       a~bname,
+       a~smtp_addr
+       FROM puser002 AS a
+       INNER JOIN /prod/odeme_t_02 AS b
+             ON a~bname EQ b~bname2
+        FOR ALL ENTRIES IN @pt_rol
+       WHERE b~rol   EQ @pt_rol-rol
+        AND b~bukrs EQ @pt_rol-bukrs
+        AND b~type  EQ @pt_rol-type
+        AND b~vekalet EQ @abap_true
+        AND b~datab LE @sy-datum
+        AND b~datbi GE @sy-datum
+        APPENDING CORRESPONDING
+        FIELDS OF TABLE @adress.
+
+    ELSE.
+
+      READ TABLE gt_mail INTO DATA(ls_mail) INDEX 1.
+
+      SELECT
+        a~bname,
+        a~smtp_addr
+      FROM puser002 AS a
+      INNER JOIN /prod/odeme_t_02 AS b
+              ON a~bname EQ b~bname
+       WHERE b~rol   LE @ls_mail-rol
+         AND b~bukrs   EQ @ls_mail-bukrs
+         AND b~type    EQ @ls_mail-type
+         AND b~limit NE 'X'
+         AND b~datab LE @sy-datum
+         AND b~datbi GE @sy-datum
+*       AND b~vekalet NE @abap_true
+        INTO CORRESPONDING
+      FIELDS OF TABLE @adress.
+
+      SELECT
+       a~bname,
+       a~smtp_addr
+       FROM puser002 AS a
+       INNER JOIN /prod/odeme_t_02 AS b
+             ON a~bname EQ b~bname2
+      WHERE b~rol     LE @ls_mail-rol
+          AND b~bukrs   EQ @ls_mail-bukrs
+          AND b~type    EQ @ls_mail-type
+        AND b~vekalet EQ @abap_true
+        AND b~datab LE @sy-datum
+        AND b~datbi GE @sy-datum
+        AND b~limit NE 'X'
+       APPENDING CORRESPONDING
+       FIELDS OF TABLE @adress.
+
+      ls_rol-rol = ls_mail-rol.
+      APPEND ls_rol TO pt_rol.
+
+    ENDIF.
+
+
+    SORT : adress BY smtp_addr.
+    DELETE ADJACENT DUPLICATES FROM adress COMPARING smtp_addr.
+
+
+  ENDMETHOD.
+
+  METHOD get_instance_features.
+*
+*    READ ENTITIES OF zprod_odeme_r_012 IN LOCAL MODE
+*    ENTITY vp
+*    ALL FIELDS WITH
+*    CORRESPONDING #( keys )
+*    RESULT DATA(lt_rapor).
+*
+*    SELECT * FROM /prod/odeme_t_03
+*    FOR ALL ENTRIES IN @keys
+*    WHERE belnr = @keys-belnr
+*    AND bukrs = @keys-bukrs
+*    AND gjahr = @keys-gjahr
+*    AND buzei = @keys-buzei
+*    AND rol = @keys-rol
+*    AND type = @keys-type
+*    INTO TABLE @DATA(lt_rapor).
+*
+*
+*
+*    MOVE-CORRESPONDING keys TO result.
+*
+*    READ TABLE lt_rapor INTO DATA(ls_rapor) INDEX 1.
+*
+*    SELECT SINGLE * FROM /prod/odeme_t_02 WHERE rol = @ls_rapor-rol AND bukrs = @ls_rapor-bukrs AND type = @ls_rapor-type AND bname = @sy-uname INTO @gs_rol.
+*
+*    SORT lt_rapor BY bukrs belnr gjahr buzei rol type.
+*
+*    LOOP AT result ASSIGNING FIELD-SYMBOL(<fs>).
+*
+*      CLEAR ls_rapor.
+*      READ TABLE lt_rapor INTO ls_rapor WITH KEY bukrs = <fs>-bukrs belnr = <fs>-belnr gjahr = <fs>-gjahr buzei = <fs>-buzei rol = <fs>-rol type = <fs>-type BINARY SEARCH.
+*
+** IF <fs>-rol NE '10'.
+** <fs>-%action-popup_tnt = if_abap_behv=>fc-o-disabled.
+** <fs>-%action-manuel = if_abap_behv=>fc-o-disabled.
+*** <fs>-%field-tanitici = if_abap_behv=>fc-f-read_only.
+*** <fs>-%field-tanitici_tanim = if_abap_behv=>fc-f-read_only.
+** ENDIF.
+** IF <fs>-rol NE '99'.
+** <fs>-%field-ibanp = if_abap_behv=>fc-f-read_only.
+** <fs>-%action-popup_iban = if_abap_behv=>fc-o-disabled.
+** ENDIF.
+*
+*      SELECT COUNT( * ) FROM /prod/odeme_t_03 WHERE rol > @<fs>-rol AND bukrs = @<fs>-bukrs AND gjahr = @<fs>-gjahr AND type = @<fs>-type AND belnr = @<fs>-belnr AND buzei = @<fs>-buzei AND onay = 'X'.
+*      IF sy-subrc EQ 0.
+** <fs>-%action-popup_tnt = if_abap_behv=>fc-o-disabled.
+*        <fs>-%action-onay = if_abap_behv=>fc-o-disabled.
+*        <fs>-%action-red = if_abap_behv=>fc-o-disabled.
+** <fs>-%action-cikar = if_abap_behv=>fc-o-disabled.
+** <fs>-%action-silme = if_abap_behv=>fc-o-disabled.
+** <fs>-%field-tanitici = if_abap_behv=>fc-f-read_only.
+** <fs>-%field-tanitici_tanim = if_abap_behv=>fc-f-read_only.
+** <fs>-%field-onay_tutar = if_abap_behv=>fc-f-read_only.
+** <fs>-%field-para_birimi = if_abap_behv=>fc-f-read_only.
+** <fs>-%field-purpose = if_abap_behv=>fc-f-read_only.
+** <fs>-%field-iban = if_abap_behv=>fc-f-read_only.
+** <fs>-%field-ibanp = if_abap_behv=>fc-f-read_only.
+** <fs>-%field-note1 = if_abap_behv=>fc-f-read_only.
+*      ENDIF.
+** IF ls_rapor-tanitici IS NOT INITIAL.
+** <fs>-%action-popup_tnt = if_abap_behv=>fc-o-disabled.
+** ENDIF.
+**
+*
+*      IF ls_rapor-note1 IS INITIAL.
+*        <fs>-%action-red = if_abap_behv=>fc-o-disabled.
+*      ENDIF.
+*
+** IF ls_rapor-durum = 'C'.
+** <fs>-%action-onay = if_abap_behv=>fc-o-disabled.
+** <fs>-%field-tanitici = if_abap_behv=>fc-f-read_only.
+** <fs>-%field-tanitici_tanim = if_abap_behv=>fc-f-read_only.
+** ENDIF.
+*
+** IF NOT ( ls_rapor-belnr+0(1) EQ 'M' AND <fs>-rol EQ '10' ).
+** <fs>-%action-silme = if_abap_behv=>fc-o-disabled.
+** ENDIF.
+*
+** IF <fs>-rol EQ '10'.
+** <fs>-%action-popup_red = if_abap_behv=>fc-o-disabled.
+** <fs>-%field-note1 = if_abap_behv=>fc-f-read_only.
+** ENDIF.
+*
+** IF NOT ( <fs>-rol EQ '10' AND ls_rapor-durum EQ 'C' ).
+** <fs>-%action-cikar = if_abap_behv=>fc-o-disabled.
+** ENDIF.
+*
+*    ENDLOOP.
+
+  ENDMETHOD.
+
+
+  METHOD send_mail.
+
+*    DATA:
+*      lv_write     TYPE c LENGTH 26,
+**      lv_recipient TYPE c LENGTH 512,
+*      lv_recipient TYPE /prod/odeme_tt_01,
+*      lv_subject   TYPE c LENGTH 1024,
+*      lt_adress    TYPE  tyt_adress,
+*      lv_ara_top   TYPE /prod/odeme_t_03-odenecek_tutar.
+    DATA:
+      lt_body           TYPE soli_tab,
+      ls_body           TYPE soli,
+      lo_send_request   TYPE REF TO cl_bcs,
+      lo_document       TYPE REF TO cl_document_bcs,
+      lo_sender         TYPE REF TO cl_cam_address_bcs,
+      lo_recipient      TYPE REF TO if_recipient_bcs,
+      lv_sent_to_all    TYPE os_boolean,
+      lo_bcs            TYPE REF TO cx_bcs,
+      lo_bcs_exception  TYPE REF TO cx_document_bcs,
+      lo_addr_exception TYPE REF TO cx_address_bcs,
+      lo_send_exception TYPE REF TO cx_send_req_bcs,
+      lv_header         TYPE so_obj_des,
+      lv_write          TYPE c LENGTH 26,
+      lv_ara_top        TYPE /prod/odeme_t_03-odenecek_tutar,
+      lt_adress         TYPE  tyt_adress,
+      lv_subject        TYPE so_obj_des,
+      lv_url            TYPE string.
+
+    DATA(lv_date) = cl_abap_context_info=>get_system_date( ).
+
+    CHECK gt_mail IS NOT INITIAL.
+
+    IF statu EQ 'O'.
+
+      SELECT bukrs , belnr , gjahr , buzei , rol , type FROM /prod/odeme_t_03 FOR ALL ENTRIES IN @gt_mail  WHERE bukrs = @gt_mail-bukrs
+                                                                                                            AND belnr = @gt_mail-belnr
+                                                                                                            AND gjahr = @gt_mail-gjahr
+                                                                                                            AND buzei = @gt_mail-buzei
+                                                                                                            AND rol  GT @gt_mail-rol INTO TABLE @DATA(lt_log).
+
+      SORT lt_log BY bukrs belnr gjahr buzei rol ASCENDING.
+      DELETE ADJACENT DUPLICATES FROM lt_log COMPARING  bukrs belnr gjahr buzei.
+
+      DATA(lt_rol) = lt_log[].
+      SORT lt_rol BY rol.
+      DELETE ADJACENT DUPLICATES FROM lt_rol COMPARING rol.
+
+      me->get_adress(
+     EXPORTING
+       statu  = statu
+     CHANGING
+       pt_rol = lt_rol
+       adress = lt_adress
+       ).
+
+      lv_subject = 'Onaylanan Faturalar'.
+
+
+      SELECT a~rol , a~limit FROM /prod/odeme_t_02 AS a INNER JOIN @lt_log AS b ON a~rol EQ b~rol AND a~bukrs EQ b~bukrs AND a~type EQ b~type
+      WHERE datab  LE @lv_date
+      AND datbi  GE @lv_date
+      INTO TABLE @DATA(lt_limit).
+      SORT lt_limit BY rol.
+
+      SELECT SINGLE * INTO @DATA(ls_tvarvc_l) FROM tvarvc WHERE name = '/PROD/ODEME/01'.
+      SELECT SINGLE * INTO @DATA(ls_tvarvc_o) FROM tvarvc WHERE name = '/PROD/ODEME/02'.
+      SELECT SINGLE * INTO @DATA(ls_tvarvc_b) FROM tvarvc WHERE name = '/PROD/ODEME/03'.
+
+
+    ELSE.
+
+      me->get_adress(
+       EXPORTING
+         statu  = statu
+       CHANGING
+         pt_rol = lt_rol
+         adress = lt_adress
+         ).
+
+      lv_subject = 'Reddedilen Faturalar'.
+
+      lt_log = CORRESPONDING #( gt_mail ).
+
+    ENDIF.
+    cl_reca_ddic_doma=>get_values( EXPORTING id_name   = '/PROD/ODEME_DM_07'
+                                IMPORTING et_values  = DATA(lt_domain) ).
+    SORT lt_domain BY domvalue_l.
+
+    READ TABLE gt_mail INTO DATA(ls_mail1) INDEX 1.
+    SELECT SINGLE companycodename FROM i_companycode WHERE companycode EQ @ls_mail1-bukrs INTO @DATA(lv_name).
+    SELECT SINGLE butxt FROM t001 INTO @DATA(lv_tanım) WHERE bukrs EQ @ls_mail1-bukrs.
+
+    LOOP AT lt_rol INTO DATA(ls_rol).
+
+      CLEAR lt_body.
+      ls_body-line =  '<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Fatura</title><style> table { width: 100%; border-collapse:'.
+      APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      ls_body-line =  'collapse; } th, td { border: 1px solid #ddd; padding: 8px; text-align: left; } th { background-color: #f2f2f2; }'.
+      APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      ls_body-line = '.highlight { background-color: #ffeb3b; font-weight: bold; }   tr:hover { background-color: #e9ffe9; cursor: pointer; }'.
+      APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      ls_body-line = '.hotspot-link { display: inline-block; margin-top: 5px; padding: 11px 20px; background-color: #92a8d1; color: yellow; text-decoration: none; font-size: 11px; border-radius: 10px; }'.
+      APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      ls_body-line = '</style></head>'.
+      APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      IF statu EQ 'O'.
+
+        ls_body-line = '<body><h1>Sayın Yetkili,</h1><p>Satıcı Ödeme için onayınızda bekleyen faturalar bulunmaktatır. İlginize teşekkür ederiz.</p>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+        READ TABLE lt_limit TRANSPORTING NO FIELDS WITH KEY rol = ls_rol-rol limit = 'X'.
+        IF sy-subrc EQ 0.
+          lv_url = ls_tvarvc_l-low.
+        ELSEIF ls_rol-rol EQ '99'.
+          lv_url = ls_tvarvc_b-low.
+        ELSE.
+          lv_url = ls_tvarvc_o-low.
+        ENDIF.
+
+        ls_body-line = ' <a href="' && lv_url && '" class="hotspot-link" target="_blank">Linke Tıklayınız</a>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line = '<p> </p>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      ELSE.
+        ls_body-line = '<body><h1>Sayın Yetkili,</h1><p>Satıcı Ödeme için aşağıdaki faturalar reddedilmiştir. İlginize teşekkür ederiz.</p>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+      ENDIF.
+
+      ls_body-line ='<table><thead><tr><th>Şirket Kodu</th><th>Şirket Kodu Tanımı</th><th>Cari Kodu</th><th>Cari Adı</th><th>Belge No</th><th>Kayıt Tarihi</th><th>Vade Tarihi</th>'.
+      APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      ls_body-line ='<th>Tanıtıcı</th><th>Tanıtıcı Tanım</th><th>Ödeme Tipi</th><th>Metin</th><th>Tutar</th><th>Para Birimi</th>'.
+      APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+
+      IF statu EQ 'O'.
+
+        ls_body-line = '<th>Liste Tarihi</th><th>Onay Tutarı</th><th>Onay Para Birimi</th><th>Ödenecek Tutar</th><th>Ödeme Para Birimi</th><th>IBAN</th><th>Banka Açıklaması</th></tr></thead><tbody>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      ELSE.
+
+        ls_body-line = '<th>Liste Tarihi</th><th>Onay Tutarı</th><th>Onay Para Birimi</th><th>Ödenecek Tutar</th><th>Ödeme Para Birimi</th><th>IBAN</th><th>Banka Açıklaması</th><th>Red Nedeni</th></tr></thead><tbody>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      ENDIF.
+
+
+      LOOP AT gt_mail INTO DATA(ls_mail_grp) GROUP BY ( para_birimi  = ls_mail_grp-para_birimi ).
+
+        LOOP AT GROUP ls_mail_grp INTO DATA(ls_mail).
+
+          ls_body-line = '<tr><td>' && ls_mail-bukrs &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          ls_body-line =  '<td>' && lv_tanım &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          IF ls_mail-lifnr IS NOT INITIAL.
+            ls_body-line =  '<td>' && ls_mail-lifnr &&'</td>'.
+            APPEND ls_body TO lt_body.CLEAR ls_body.
+          ELSEIF ls_mail-kunnr IS NOT INITIAL.
+            ls_body-line =  '<td>' && ls_mail-kunnr &&'</td>'.
+            APPEND ls_body TO lt_body.CLEAR ls_body.
+          ELSE.
+            ls_body-line =  '<td>' && ls_mail-hkont &&'</td>'.
+            APPEND ls_body TO lt_body.CLEAR ls_body.
+          ENDIF.
+
+
+          ls_body-line =  '<td>' && ls_mail-name1 &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          ls_body-line =  '<td>' && ls_mail-belnr &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          "date
+          CLEAR lv_write.
+          WRITE ls_mail-budat TO lv_write.
+          ls_body-line =  '<td>' && lv_write &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          "date
+          CLEAR lv_write.
+          WRITE ls_mail-netdt TO lv_write.
+          ls_body-line =  '<td>' && lv_write &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          ls_body-line =  '<td>' && ls_mail-tanitici &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+          ls_body-line =  '<td>' && ls_mail-tanitici_tanim &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+          READ TABLE lt_domain INTO DATA(ls_domain) WITH KEY domvalue_l = ls_mail-type BINARY SEARCH.
+          ls_body-line =  '<td>' && ls_domain-ddtext &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+          CLEAR ls_domain.
+
+          ls_body-line =  '<td>' && ls_mail-bktxt &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+          "decimal
+          CLEAR lv_write.
+          WRITE ls_mail-wrbtr TO lv_write.
+          ls_body-line =  '<td>' && lv_write &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          ls_body-line =  '<td>' && ls_mail-waers &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          "date
+          CLEAR lv_write.
+          WRITE ls_mail-odeme_tarih TO lv_write.
+          ls_body-line =  '<td>' && lv_write &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          "decimal
+          CLEAR lv_write.
+          WRITE ls_mail-onay_tutar TO lv_write.
+          ls_body-line =  '<td>' && lv_write &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          ls_body-line =  '<td>' && ls_mail-onay_para &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          "decimal
+          CLEAR lv_write.
+          WRITE ls_mail-odenecek_tutar TO lv_write.
+          ls_body-line =  '<td>' && lv_write &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+          "ara toplam.
+          lv_ara_top = ls_mail-odenecek_tutar  + lv_ara_top.
+
+          ls_body-line =  '<td>' && ls_mail-para_birimi &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          ls_body-line =  '<td>' && ls_mail-iban &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+          ls_body-line = '<td>' && ls_mail-purpose &&'</td>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+
+          IF statu NE 'O'.
+            CONCATENATE '<td>' ls_mail-note1 ls_mail-note2  ls_mail-note3  '</td></tr>' INTO
+             ls_body-line  SEPARATED BY space.
+            APPEND ls_body TO lt_body.CLEAR ls_body.
+          ENDIF.
+        ENDLOOP.
+
+        ls_body-line = '<tr class="highlight" ><td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>'  &&'</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' && 'TOPLAM:' && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        "TUTAR BURAYA
+        CLEAR lv_write.
+        WRITE lv_ara_top TO lv_write.
+        ls_body-line =  '<td>' && lv_write && '</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+
+        ls_body-line =  '<td>' && ls_mail-para_birimi &&'</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line =  '<td>' &&'</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        ls_body-line = '<td>' &&'</td>'.
+        APPEND ls_body TO lt_body.CLEAR ls_body.
+
+        IF statu NE 'O'.
+          ls_body-line = '<td>' &&'</td></tr>'.
+          APPEND ls_body TO lt_body.CLEAR ls_body.
+        ENDIF.
+
+        CLEAR lv_ara_top.
+
+      ENDLOOP.
+
+      ls_body-line = '</tbody></table></body></html>'.
+      APPEND ls_body TO lt_body.CLEAR ls_body.
+
+      lo_send_request = cl_bcs=>create_persistent( ).
+
+*       --------- add recipient (e-mail address) -----------------------
+      TRY.
+
+          LOOP AT lt_adress ASSIGNING FIELD-SYMBOL(<fs_email>).
+*
+            lo_recipient = cl_cam_address_bcs=>create_internet_address(
+                           i_address_string = <fs_email>-smtp_addr ).
+
+            lo_send_request->add_recipient( lo_recipient ).
+*
+          ENDLOOP.
+
+        CATCH cx_address_bcs .
+      ENDTRY.
+
+      CALL METHOD lo_send_request->add_recipient
+        EXPORTING
+          i_recipient = lo_recipient
+          i_express   = 'X'.
+
+      TRY.
+          lo_document = cl_document_bcs=>create_document(
+                             i_type    = 'HTM'
+                             i_text    = lt_body
+                             i_subject = lv_subject ).
+          .
+
+*       add document to send request
+          CALL METHOD lo_send_request->set_document( lo_document ).
+
+*          lo_sender = cl_sapuser_bcs=>create( 'WF-BATCH' ).
+          lo_sender = cl_cam_address_bcs=>create_internet_address(
+                    i_address_string = 'sapmail@turka.com'
+                    i_address_name   = 'SAP TURKA' ).
+
+          CALL METHOD lo_send_request->set_sender
+            EXPORTING
+              i_sender = lo_sender.
+
+          lo_send_request->set_status_attributes( i_requested_status = 'E'  ).
+
+          CALL METHOD lo_send_request->send(
+            EXPORTING
+              i_with_error_screen = 'X'
+            RECEIVING
+              result              = lv_sent_to_all ).
+
+*          COMMIT WORK.
+
+        CATCH cx_document_bcs INTO lo_bcs_exception.
+        CATCH cx_send_req_bcs INTO lo_send_exception.
+        CATCH cx_address_bcs  INTO lo_addr_exception.
+        CATCH cx_bcs          INTO lo_bcs.
+
+      ENDTRY.
+
+      IF lv_sent_to_all NE 'X'.
+*    MESSAGE i000(zdrpint) WITH 'Mail Gönderim Hatası'.
+      ELSE.
+*    MESSAGE i000(zdrpint) WITH 'Mail Gönderim Başarılı'.
+      ENDIF.
+
+    ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD red.
+    DATA:
+   ls_mail LIKE LINE OF gt_mail.
+
+    DATA(lv_date) = cl_abap_context_info=>get_system_date( ).
+    DATA(lv_time) = cl_abap_context_info=>get_system_time( ).
+
+    SELECT COUNT( * )  FROM  /prod/odeme_t_03  FOR ALL ENTRIES IN @keys WHERE rol > @keys-rol AND bukrs = @keys-bukrs AND type  = @keys-type AND belnr = @keys-belnr AND buzei = @keys-buzei AND onay = 'X'.
+    IF sy-subrc EQ 0.
+      INSERT VALUE #( %key = keys[ 1 ]-%key )
+                  INTO TABLE failed-vp.
+
+      INSERT VALUE #(
+        %key = keys[ 1 ]-%key
+        %msg = new_message(
+                 id       = '/PROD/ODEME01'
+                 number   = '000'
+                 severity = if_abap_behv_message=>severity-error
+                 v1       = 'Üst Onayı Bulunmakta'
+                 v2       = 'Onay Geri Al Yapamazsınız'
+                 ) ) INTO TABLE reported-vp.
+
+      DATA(lv_block) = abap_true.
+
+    ENDIF.
+
+    CHECK lv_block IS INITIAL.
+
+    READ TABLE keys INTO DATA(ls_key) INDEX 1.
+
+    SELECT MIN( rol ) FROM /prod/odeme_t_02 WHERE bukrs = @ls_key-bukrs AND type  EQ @ls_key-type  AND datab LE @lv_date
+       AND datbi GE @lv_date  INTO @DATA(lv_min).
+
+
+*    READ ENTITIES OF /prod/vp_01_i_07 IN LOCAL MODE
+*       ENTITY vp
+*       ALL FIELDS WITH
+*       CORRESPONDING #( keys )
+*       RESULT DATA(lt_rapor).
+
+    CHECK keys IS NOT INITIAL.
+
+    SELECT  *  FROM  zprod_odeme_r_012
+      FOR ALL ENTRIES IN @keys
+        WHERE bukrs EQ @keys-bukrs
+          AND belnr EQ @keys-belnr
+          AND gjahr EQ @keys-gjahr
+          AND buzei EQ @keys-buzei
+          AND type  EQ @keys-type
+          AND rol   EQ @keys-rol
+        INTO TABLE @DATA(lt_rapor).
+
+
+    LOOP AT lt_rapor ASSIGNING FIELD-SYMBOL(<ls_out>).
+
+
+      DELETE FROM /prod/odeme_t_03   WHERE bukrs = @<ls_out>-bukrs
+                                     AND belnr = @<ls_out>-belnr
+                                     AND gjahr = @<ls_out>-gjahr
+                                     AND buzei = @<ls_out>-buzei
+                                     AND rol <> @lv_min.
+
+      UPDATE    /prod/odeme_t_03      SET onay  = ''             ,
+                                      note1    = @<ls_out>-note1 ,
+                                      red_user = @sy-uname ,
+                                      uname    = @sy-uname ,
+                                      erdat    = @lv_date,
+                                      erzeit   = @lv_time ,
+                                      red_date = @lv_date,
+*                                      on_onay  = '' ,
+*                                      usave    = '',
+                                      tanitici = '',
+                                      tanitici_tanim = ''
+                                WHERE bukrs    = @<ls_out>-bukrs
+                                  AND belnr    = @<ls_out>-belnr
+                                  AND gjahr    = @<ls_out>-gjahr
+                                  AND buzei    = @<ls_out>-buzei
+                                  AND rol      = @lv_min.
+
+
+      IF sy-subrc EQ 0.
+
+        INSERT VALUE #(
+          %key = keys[ 1 ]-%key
+          %msg = new_message(
+                   id       = '/PROD/ODEME01'
+                   number   = '023'
+                   severity = if_abap_behv_message=>severity-success
+*                   v1 = <ls_out>-lifnr
+                   v2 = <ls_out>-belnr ) ) INTO TABLE reported-vp.
+
+        MOVE-CORRESPONDING <ls_out> TO ls_mail.
+        ls_mail-bukrs = <ls_out>-bukrs.
+        APPEND ls_mail TO gt_mail.
+
+      ENDIF.
+    ENDLOOP.
+
+*    INSERT VALUE #(
+*      %key = keys[ 1 ]-%key
+*      %delete = abap_true
+*     ) INTO TABLE reported-vp.
+
+    me->send_mail( statu = 'R' ).
+
+  ENDMETHOD.
+
+
+  METHOD onay.
+
+    DATA:
+      lv_tot     TYPE p LENGTH 16 DECIMALS 2,
+      lv_error   TYPE c,
+      lt_message TYPE tyt_error,
+      lt_key     TYPE TABLE OF zprod_odeme_r_012,
+      ls_mail    LIKE LINE OF gt_mail.
+
+    IF keys IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    " 1. Gelen anahtarlarla veriyi okuyoruz
+    READ ENTITIES OF zprod_odeme_r_012 IN LOCAL MODE
+      ENTITY vp
+      ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_info).
+
+    CHECK sy-subrc EQ 0.
+
+    " 2. İşlemleri döngü içinde yapıyoruz
+    LOOP AT lt_info INTO DATA(ls_info).
+
+      CLEAR: lv_error, lt_message.
+
+      " Hata kontrolünüz (Yorum satırındaki kontrollerinizi buraya açarsınız)
+      " ...
+
+      IF lv_error IS NOT INITIAL.
+        " Hata varsa reported ve failed tablolarını doldur...
+        CONTINUE.
+      ENDIF.
+
+      " 3. Veritabanını güncelliyoruz
+      UPDATE /prod/odeme_t_03
+         SET uname          = @sy-uname,
+             erdat          = @sy-datum,
+             erzeit         = @sy-uzeit,
+             onay           = @abap_true,
+             odeme_tarih    = @ls_info-odeme_tarih,
+             iban           = @ls_info-iban,
+             odenecek_tutar = @ls_info-odenecek_tutar,
+             onay_tutar     = @ls_info-onay_tutar,
+             onay_para      = @ls_info-onay_para,
+             para_birimi    = @ls_info-para_birimi,
+             purpose        = @ls_info-purpose
+       WHERE bukrs = @ls_info-bukrs
+         AND belnr = @ls_info-belnr
+         AND gjahr = @ls_info-gjahr
+         AND buzei = @ls_info-buzei
+         AND rol   = @ls_info-rol.
+
+      IF sy-subrc EQ 0.
+        " Başarı mesajı ekliyoruz
+        INSERT VALUE #(
+          %key = keys[ 1 ]-%key
+          %msg = new_message(
+                   id       = '/PROD/ODEME01'
+                   number   = '023'
+                   severity = if_abap_behv_message=>severity-success
+                   v1       = ls_info-lifnr
+                   v2       = ls_info-belnr ) )
+          INTO TABLE reported-vp.
+
+        MOVE-CORRESPONDING ls_info TO ls_mail.
+        APPEND ls_mail TO gt_mail.
+        CLEAR ls_mail.
+      ENDIF.
+
+    ENDLOOP.
+
+" 4. EKRANIN REFRESH OLMASI İÇİN GEREKEN KRİTİK KISIM (LOOP DIŞINDA OLMALI)
+    " Güncellenmiş hallerini tekrar okuyoruz
+*    READ ENTITIES OF zprod_odeme_r_012 IN LOCAL MODE
+*      ENTITY vp
+*      ALL FIELDS WITH CORRESPONDING #( keys )
+*      RESULT DATA(lt_updated_data).
+*
+*    " UI'a güncel veriyi result parametresi ile döndürüyoruz.
+*    result = VALUE #( FOR ls_data IN lt_updated_data
+*                      ( %key   = ls_data-%key
+*                        %param = ls_data ) ).
+
+    " Mail Gönderimi
+    me->send_mail( statu = 'O' ).
+
+  ENDMETHOD.
+
+
+
+
+
+  METHOD create.
+    gt_data[]  = CORRESPONDING #( entities  ).
+  ENDMETHOD.
+
+
+  METHOD  check_before_save.
+    DATA :
+      lv_error   TYPE c,
+      lt_message TYPE tyt_error.
+
+    CLEAR gv_error.
+
+    LOOP AT gt_data ASSIGNING FIELD-SYMBOL(<fs_data>).
+
+      me->kontrol(
+        EXPORTING
+          out = <fs_data>
+        CHANGING
+          error   = lv_error
+          message = !lt_message
+      ).
+
+
+      IF lv_error IS NOT INITIAL.
+        gv_error = abap_true.
+        LOOP AT lt_message INTO DATA(ls_message).
+
+          APPEND VALUE #( bukrs = <fs_data>-bukrs  gjahr = <fs_data>-gjahr  belnr = <fs_data>-belnr buzei = <fs_data>-buzei  type = <fs_data>-type ) TO failed-vp.
+
+          APPEND VALUE #( bukrs = <fs_data>-bukrs  gjahr = <fs_data>-gjahr  belnr = <fs_data>-belnr buzei = <fs_data>-buzei  type = <fs_data>-type
+                      %msg = new_message_with_text(
+                      severity = if_abap_behv_message=>severity-error
+                      text = ls_message-message ) ) TO reported-vp.
+
+        ENDLOOP.
+
+      ENDIF.
+
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD update.
+    gt_data[]  = CORRESPONDING #( entities  ).
+  ENDMETHOD.
+
+
+  METHOD earlynumbering_create.
+*    READ TABLE gt_data  ASSIGNING FIELD-SYMBOL(<fs_data>) INDEX 1.
+*    <fs_data>-belnr = '111111'.
+    mapped-vp  = CORRESPONDING #(  entities ).
+
+*    LOOP AT mapped-vp ASSIGNING FIELD-SYMBOL(<fs_data>).
+*      <fs_data>-buzei = '001'.
+*    ENDLOOP.
+
+  ENDMETHOD.
+
+
+  METHOD get_instance.
+    mo_instance = ro_instance = COND #( WHEN mo_instance IS BOUND THEN mo_instance ELSE NEW #( ) ).
+  ENDMETHOD.
+
+
+  METHOD read.
+
+    SELECT * FROM zprod_odeme_r_012 FOR ALL ENTRIES IN @keys
+    WHERE belnr = @keys-belnr AND bukrs = @keys-bukrs AND gjahr = @keys-gjahr AND type = @keys-type AND rol = @keys-rol AND buzei = @keys-buzei AND type = @keys-type
+    INTO TABLE @DATA(lt_data).
+
+    result = CORRESPONDING #( lt_data ).
+
+  ENDMETHOD.
+
+
+  METHOD savedata.
+
+    DATA(lv_date) = cl_abap_context_info=>get_system_date( ).
+    DATA(lv_time) = cl_abap_context_info=>get_system_time( ).
+
+    DATA lt_data TYPE TABLE OF /prod/odeme_t_03.
+
+    IF gt_data IS NOT INITIAL.
+      lt_data = CORRESPONDING #( gt_data ).
+      LOOP AT lt_data ASSIGNING FIELD-SYMBOL(<fs_data>).
+        IF <fs_data>-rol EQ '10' AND gv_iban NE abap_true.
+*          <fs_data>-on_onay = abap_true.
+          <fs_data>-onay    = abap_true.
+        ENDIF.
+
+*        <fs_data>-usave   = abap_true.
+        <fs_data>-erdat   = lv_date.
+        <fs_data>-erzeit  = lv_time.
+        <fs_data>-uname   = sy-uname.
+
+        IF <fs_data>-rol EQ '10' AND <fs_data>-tanitici EQ ''.
+          CLEAR :
+*           <fs_data>-on_onay ,   <fs_data>-usave,
+          <fs_data>-onay.
+        ENDIF.
+
+      ENDLOOP.
+      MODIFY /prod/odeme_t_03 FROM TABLE @lt_data.
+    ENDIF.
+
+    CLEAR : gv_iban, gv_red.
+  ENDMETHOD.
+
+
+  METHOD new_message.
+
+    obj = NEW lcl_abap_behv_msg(
+      textid = VALUE #(
+                 msgid = id
+                 msgno = number
+                 attr1 = COND #( WHEN v1 IS NOT INITIAL THEN 'IF_T100_DYN_MSG~MSGV1' )
+                 attr2 = COND #( WHEN v2 IS NOT INITIAL THEN 'IF_T100_DYN_MSG~MSGV2' )
+                 attr3 = COND #( WHEN v3 IS NOT INITIAL THEN 'IF_T100_DYN_MSG~MSGV3' )
+                 attr4 = COND #( WHEN v4 IS NOT INITIAL THEN 'IF_T100_DYN_MSG~MSGV4' )
+      )
+      msgty = SWITCH #( severity
+                WHEN ms-error       THEN 'E'
+                WHEN ms-warning     THEN 'W'
+                WHEN ms-information THEN 'I'
+                WHEN ms-success     THEN 'S' )
+      msgv1 = |{ v1 }|
+      msgv2 = |{ v2 }|
+      msgv3 = |{ v3 }|
+      msgv4 = |{ v4 }|
+    ).
+
+    obj->m_severity = severity.
+
+  ENDMETHOD.
+
+
+  METHOD new_message_with_text.
+
+    obj = new_message(
+      id       = 'SABP_BEHV'
+      number   = 100
+      severity = severity
+      v1       = text
+    ).
+
+  ENDMETHOD.
+ENDCLASS.CLASS lhc_vp DEFINITION INHERITING FROM cl_abap_behavior_handler.
+  PRIVATE SECTION.
+
+    METHODS get_instance_features FOR INSTANCE FEATURES
+      IMPORTING keys REQUEST requested_features FOR vp RESULT result.
+
+    METHODS get_instance_authorizations FOR INSTANCE AUTHORIZATION
+      IMPORTING keys REQUEST requested_authorizations FOR vp RESULT result.
+
+    METHODS create FOR MODIFY
+      IMPORTING entities FOR CREATE vp.
+
+    METHODS earlynumbering_create FOR NUMBERING
+      IMPORTING entities FOR CREATE vp.
+
+    METHODS update FOR MODIFY
+      IMPORTING entities FOR UPDATE vp.
+
+    METHODS delete FOR MODIFY
+      IMPORTING keys FOR DELETE vp.
+
+    METHODS read FOR READ
+      IMPORTING keys FOR READ vp RESULT result.
+
+    METHODS lock FOR LOCK
+      IMPORTING keys FOR LOCK vp.
+
+*    METHODS Edit FOR MODIFY
+*      IMPORTING keys FOR ACTION vp~edit.
+
+    METHODS onay FOR MODIFY
+      IMPORTING keys FOR ACTION vp~onay
+      RESULT result.
+
+    METHODS popup_red FOR MODIFY
+      IMPORTING keys FOR ACTION vp~popup_red RESULT result.
+
+    METHODS red FOR MODIFY
+      IMPORTING keys FOR ACTION vp~red
+      RESULT result.
+
+ENDCLASS.
+
+CLASS lhc_vp IMPLEMENTATION.
+
+  METHOD get_instance_features.
+    DATA: ls_rapor TYPE /prod/odeme_t_03.
+
+    SELECT * FROM /prod/odeme_t_03
+      FOR ALL ENTRIES IN @keys
+      WHERE belnr = @keys-belnr
+        AND bukrs = @keys-bukrs
+        AND gjahr = @keys-gjahr
+        AND buzei = @keys-buzei
+        AND rol   = @keys-rol
+        AND type  = @keys-type
+      INTO TABLE @DATA(lt_rapor).
+
+    MOVE-CORRESPONDING keys TO result.
+
+    SORT lt_rapor BY bukrs belnr gjahr buzei rol type.
+
+    LOOP AT result ASSIGNING FIELD-SYMBOL(<fs>).
+
+      CLEAR ls_rapor.
+      READ TABLE lt_rapor INTO ls_rapor WITH KEY bukrs = <fs>-bukrs
+                                                 belnr = <fs>-belnr
+                                                 gjahr = <fs>-gjahr
+                                                 buzei = <fs>-buzei
+                                                 rol   = <fs>-rol
+                                                 type  = <fs>-type BINARY SEARCH.
+
+      IF <fs>-satir_tipi = '2'.
+        <fs>-%action-onay = if_abap_behv=>fc-o-disabled.
+        <fs>-%action-red = if_abap_behv=>fc-o-disabled.
+        <fs>-%action-popup_red = if_abap_behv=>fc-o-disabled.
+        <fs>-%delete = if_abap_behv=>fc-o-disabled.
+        CONTINUE.
+      ENDIF.
+
+      SELECT COUNT( * ) FROM /prod/odeme_t_03
+        WHERE rol   > @<fs>-rol
+          AND bukrs = @<fs>-bukrs
+          AND gjahr = @<fs>-gjahr
+          AND type  = @<fs>-type
+          AND belnr = @<fs>-belnr
+          AND buzei = @<fs>-buzei
+          AND onay  = 'X'.
+      IF sy-subrc EQ 0.
+        <fs>-%action-onay = if_abap_behv=>fc-o-disabled.
+        <fs>-%action-red = if_abap_behv=>fc-o-disabled.
+      ENDIF.
+
+      IF ls_rapor-note1 IS INITIAL.
+        <fs>-%action-red = if_abap_behv=>fc-o-disabled.
+      else.
+        <fs>-%action-red = if_abap_behv=>fc-o-enabled.
+      ENDIF.
+
+    ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD get_instance_authorizations.
+  ENDMETHOD.
+
+  METHOD create.
+    zprod_cl_odeme_02=>get_instance(  )->create( EXPORTING entities = entities CHANGING mapped = mapped failed = failed reported = reported ).
+  ENDMETHOD.
+
+  METHOD earlynumbering_create.
+    zprod_cl_odeme_02=>get_instance(  )->earlynumbering_create( EXPORTING entities = entities CHANGING mapped = mapped failed = failed reported = reported ).
+  ENDMETHOD.
+
+  METHOD update.
+    zprod_cl_odeme_02=>get_instance(  )->update( EXPORTING entities = entities CHANGING mapped = mapped failed = failed reported = reported ).
+  ENDMETHOD.
+
+  METHOD delete.
+  ENDMETHOD.
+
+  METHOD read.
+    zprod_cl_odeme_02=>get_instance(  )->read( EXPORTING keys = keys CHANGING result = result failed = failed reported = reported ).
+  ENDMETHOD.
+
+  METHOD lock.
+  ENDMETHOD.
+
+*  METHOD edit.
+*  zprod_cl_odeme_02=>get_instance(  )->read( EXPORTING keys = keys CHANGING result = result failed = failed reported = reported ).
+*  ENDMETHOD.
+
+  METHOD onay.
+    zprod_cl_odeme_02=>get_instance(  )->onay( EXPORTING keys = keys
+    CHANGING result = result mapped =    mapped  failed = failed reported = reported ).
+  ENDMETHOD.
+
+  METHOD popup_red.
+    zprod_cl_odeme_02=>get_instance(  )->popup_red( EXPORTING keys = keys CHANGING  result = result    mapped =    mapped  failed = failed reported = reported ).
+  ENDMETHOD.
+
+  METHOD red.
+    zprod_cl_odeme_02=>get_instance(  )->red( EXPORTING keys = keys CHANGING result = result mapped =    mapped  failed = failed reported = reported ).
+  ENDMETHOD.
+
+ENDCLASS.
+
+CLASS lsc_ODEME_R_012 DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+
+    METHODS finalize REDEFINITION.
+
+    METHODS check_before_save REDEFINITION.
+
+    METHODS save REDEFINITION.
+
+    METHODS cleanup REDEFINITION.
+
+    METHODS cleanup_finalize REDEFINITION.
+
+ENDCLASS.
+
+CLASS lsc_ODEME_R_012 IMPLEMENTATION.
+
+  METHOD finalize.
+  ENDMETHOD.
+
+  METHOD check_before_save.
+    zprod_cl_odeme_02=>get_instance(  )->check_before_save( CHANGING failed = failed reported = reported ).
+  ENDMETHOD.
+
+
+  METHOD save.
+
+    zprod_cl_odeme_02=>get_instance(  )->savedata( CHANGING reported = reported ).
+
+  ENDMETHOD.
+
+  METHOD cleanup.
+  ENDMETHOD.
+
+  METHOD cleanup_finalize.
+  ENDMETHOD.
+
+ENDCLASS.@Metadata.layer: #CORE
+@UI: {
+  headerInfo: {
+    typeName: 'Ödeme',
+    typeNamePlural: 'Ödeme Listesi',
+    title: { value: 'belnr' },
+    description: { value: 'name1' }
+}}
+@UI.presentationVariant: [{
+    maxItems: 1000000,
+    sortOrder: [
+        { by: 'satir_tipi', direction: #ASC }
+    ],
+    visualizations: [{type: #AS_LINEITEM}]
+}]
+
+annotate entity ZPROD_ODEME_C_012 with
+{
+  @UI.facet: [
+    {
+      id: 'GenelBilgiler',
+      purpose: #STANDARD,
+      type: #IDENTIFICATION_REFERENCE,
+      label: 'Ödeme Detayları',
+      position: 10
+    }
+  ]
+
+  @UI.lineItem: [ { hidden: true } ]
+  satir_tipi;
+
+  @UI.lineItem: [
+    { position: 7, type: #FOR_ACTION, dataAction: 'ONAY', label: 'Onayla', invocationGrouping: #CHANGE_SET },
+    { position: 8, type: #FOR_ACTION, dataAction: 'RED', label: 'Onayı Geri Al', invocationGrouping: #CHANGE_SET },
+    { position: 9, type: #FOR_ACTION, dataAction: 'POPUP_RED', label: 'Red Nedeni' },
+
+   { position: 10, label: 'Belge Numarası' } ]
+  @UI.identification: [ { position: 10, label: 'Belge Numarası' } ]
+  belnr;
+
+  @UI.lineItem: [ { position: 20, label: 'Şirket Kodu' } ]
+  @UI.identification: [ { position: 20, label: 'Şirket Kodu' } ]
+  bukrs;
+
+  @UI.lineItem: [ { position: 30, label: 'Müşteri Adı' } ]
+  @UI.identification: [ { position: 30, label: 'Müşteri Adı' } ]
+  name1;
+
+  @UI.lineItem: [ { position: 40, label: 'Müşteri TC/VKN' } ]
+  @UI.identification: [ { position: 40, label: 'Müşteri TC/VKN' } ]
+  vkn_tc;
+
+  @UI.lineItem: [ { position: 50, label: 'Ödenecek Tutar' } ]
+  @UI.identification: [ { position: 50, label: 'Ödenecek Tutar' } ]
+  odenecek_tutar;
+
+  @UI.lineItem: [ { position: 55, label: 'Para Birimi' } ]
+  @UI.identification: [ { position: 55, label: 'Para Birimi' } ]
+  para_birimi;
+
+  @UI.lineItem: [ { position: 60, label: 'Açıklama' } ]
+  @UI.identification: [ { position: 60, label: 'Açıklama' } ]
+  purpose;
+}@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'LIMIT'
+@Search.searchable: true
+@Metadata.allowExtensions: true
+
+define root view entity ZPROD_ODEME_C_012
+  provider contract transactional_query
+  as projection on ZPROD_ODEME_R_012 as _header
+{
+       @Search.defaultSearchElement: true
+       @Consumption.valueHelpDefinition: [ { entity: { name: 'I_CompanyCode', element: 'CompanyCode' }}]
+  key  bukrs,
+  key  belnr,
+  key  gjahr,
+  key  buzei,
+  key  type,
+  key  rol,
+  key  satir_tipi,
+       lifnr,
+       name1,
+       vkn_tc,
+       onay,
+       @Semantics: { amount : {currencyCode: 'para_birimi'} }
+       odenecek_tutar,
+       para_birimi,
+       odeme_tarih,
+       iban,
+       @Semantics: { amount : {currencyCode: 'para_birimi'} }
+       onay_tutar,
+       onay_para,
+       bankl,
+       banka,
+       swift,
+       note1,
+       note2,
+       note3,
+       kunnr,
+       hkont,
+       purpose,
+       ibanp,
+       tanitici,
+       tanitici_tanim,
+       zlspr,
+       loevm,
+       sperr,
+       zahls,
+       @Semantics: { amount : {currencyCode: 'waers'} }
+       wrbtr,
+       waers,
+       netdt,
+       budat,
+       bktxt,
+       last_changed_at
+
+}@AbapCatalog.viewEnhancementCategory: [#NONE]
+@AccessControl.authorizationCheck: #NOT_REQUIRED
+@EndUserText.label: 'Limit Onaycı Belgeleri'
+@Metadata.ignorePropagatedAnnotations: true
+@Metadata.allowExtensions: true
+@ObjectModel.usageType:{
+    serviceQuality: #X,
+    sizeCategory: #S,
+    dataClass: #MIXED
+}
+
+define root view entity ZPROD_ODEME_R_012
+  as select from /prod/odeme_t_03  as f
+    inner join   /PROD/ODEME_R_008 as g on  f.bukrs = g.bukrs
+                                        and f.gjahr = g.gjahr
+                                        and f.belnr = g.belnr
+                                        and f.buzei = g.buzei
+                                        and f.rol   = g.rol
+
+    inner join   /PROD/ODEME_R_011 as b on  b.bukrs = f.bukrs
+                                        and b.gjahr = f.gjahr
+                                        and b.belnr = f.belnr
+                                        and b.buzei = f.buzei
+                                        and b.rol   < g.rol
+
+    inner join   bkpf              as h on  h.bukrs = f.bukrs
+                                        and h.gjahr = f.gjahr
+                                        and h.belnr = f.belnr
+
+    inner join   bseg              as i on  i.bukrs = h.bukrs
+                                        and i.gjahr = h.gjahr
+                                        and i.belnr = h.belnr
+                                        and i.buzei = f.buzei
+    inner join   lfa1              as l on i.lifnr = l.lifnr
+    inner join   lfb1              as m on  m.bukrs = i.bukrs
+                                        and m.lifnr = i.lifnr
+
+{
+
+  key f.bukrs,
+  key f.belnr,
+  key f.gjahr,
+  key f.buzei,
+  key f.type,
+  key f.rol,
+  key cast( '1' as abap.char(1) ) as satir_tipi,
+      f.lifnr,
+      f.name1,
+      f.vkn_tc,
+      f.onay,
+      @Semantics: { amount : {currencyCode: 'para_birimi'} }
+      b.odenecek_tutar,
+      b.para_birimi,
+      b.odeme_tarih,
+      b.iban,
+      @Semantics: { amount : {currencyCode: 'para_birimi'} }
+      b.onay_tutar,
+      b.onay_para,
+      b.bankl,
+      b.banka,
+      b.swift,
+      b.note1,
+      b.note2,
+      b.note3,
+      b.kunnr,
+      b.hkont,
+      b.purpose,
+      f.ibanp,
+      f.tanitici,
+      f.tanitici_tanim,
+      i.zlspr,
+      m.loevm,
+      m.sperr,
+      m.zahls,
+      @Semantics: { amount : {currencyCode: 'para_birimi'} }
+      i.wrbtr,
+      h.waers,
+      i.netdt,
+      h.budat,
+      h.bktxt,
+      f.last_changed_at
+
+}
+
+union all
+
+select from  /prod/odeme_t_03  as f
+  inner join /PROD/ODEME_R_008 as g on  f.bukrs = g.bukrs
+                                    and f.gjahr = g.gjahr
+                                    and f.belnr = g.belnr
+                                    and f.buzei = g.buzei
+                                    and f.rol   = g.rol
+
+  inner join /PROD/ODEME_R_011 as b on  b.bukrs = f.bukrs
+                                    and b.gjahr = f.gjahr
+                                    and b.belnr = f.belnr
+                                    and b.buzei = f.buzei
+                                    and b.rol   < g.rol
+
+  inner join bkpf              as h on  h.bukrs = f.bukrs
+                                    and h.gjahr = f.gjahr
+                                    and h.belnr = f.belnr
+
+  inner join bseg              as i on  i.bukrs = h.bukrs
+                                    and i.gjahr = h.gjahr
+                                    and i.belnr = h.belnr
+                                    and i.buzei = f.buzei
+  inner join lfa1              as l on i.lifnr = l.lifnr
+  inner join lfb1              as m on  m.bukrs = i.bukrs
+                                    and m.lifnr = i.lifnr
+
+{
+  key cast( '' as abap.char(4) )                            as bukrs,
+  key cast( '' as abap.char(10) )                           as belnr,
+  key cast( '9999' as abap.numc(4) )                        as gjahr,
+  key cast( '999' as abap.numc(3) )                         as buzei,
+  key cast( 'ZZZZ' as abap.char(4) )                        as type,
+  key cast( 'ZZ' as abap.char(2) )                          as rol,
+  key cast( '2' as abap.char(1) )                           as satir_tipi,
+      cast( '' as abap.char(10) )                           as lifnr,
+      cast( 'TOPLAM' as abap.char(35) )                     as name1,
+      cast( '' as abap.char(11) )                           as vkn_tc,
+      cast( '' as abap.char(1) )                            as onay,
+      sum( b.odenecek_tutar )                               as odenecek_tutar,
+      cast( 'TRY' as abap.cuky )                            as para_birimi,
+      cast( '' as abap.char(8) )                            as odeme_tarih,
+      cast( '' as abap.char(34) )                           as iban,
+      sum( b.onay_tutar )                                   as onay_tutar,
+      cast( '' as abap.cuky )                               as onay_para,
+      cast( '' as abap.char(15) )                           as bankl,
+      cast( '' as abap.char(60) )                           as banka,
+      cast( '' as abap.char(11) )                           as swift,
+      cast( '' as abap.char(50) )                           as note1,
+      cast( '' as abap.char(50) )                           as note2,
+      cast( '' as abap.char(50) )                           as note3,
+      cast( '' as abap.char(10) )                           as kunnr,
+      cast( '' as abap.char(10) )                           as hkont,
+      cast( '' as abap.char(35) )                           as purpose,
+      cast( '' as abap.char(34) )                           as ibanp,
+      cast( '' as abap.numc(12) )                           as tanitici,
+      cast( '' as abap.char(50) )                           as tanitici_tanim,
+      cast( '' as abap.char(2) )                            as zlspr,
+      cast( '' as abap.char(1) )                            as loevm,
+      cast( '' as abap.char(1) )                            as sperr,
+      cast( '' as abap.char(1) )                            as zahls,
+      cast( 0 as abap.curr(15,2) )                          as wrbtr,
+      cast( '' as abap.cuky )                               as waers,
+      cast( '' as abap.char(8) )                            as netdt,
+      cast( '' as abap.char(8) )                            as budat,
+      cast( '' as abap.char(25) )                           as bktxt,
+      cast( '00000000000000000000000000000' as timestampl ) as last_changed_at
+}unmanaged implementation in class zbp_prod_odeme_r_012 unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZPROD_ODEME_R_012 alias vp
+draft table /prod/odeme_t_18
+early numbering
+lock master
+total etag last_changed_at
+
+authorization master ( instance )
+etag master last_changed_at
+
+{
+  create;
+  draft action Edit;
+  draft action Resume;
+  draft determine action Prepare;
+  draft action Activate;
+  draft action Discard;
+
+  update ( features : instance );
+  //  save action ( features : instance ) POPUP_TNT  parameter /PROD/VP_01_I_19 result [1..*] $self { default function GetDefaultsFortntc; }
+  //  save action ( features : instance ) POPUP_IBAN parameter /PROD/VP_01_I_25 result [1..*] $self;
+  save action ( features : instance ) POPUP_RED parameter /PROD/ODEME_R_013 result [1..*] $self;
+  //  save action ( features : instance ) MANUEL     parameter /PROD/VP_01_I_29 result [1..*] $self;
+  //  save action ( features : instance ) SILME result [1..*] $self;
+  //  save(finalize) action ( features : instance ) ONAY result [1..*] $self;
+    save action ( features : instance ) ONAY result [1..*] $self;
+  save action ( features : instance ) RED result [1..*] $self;
+//  action ONAY;
+//  action RED;
+//  side effects
+//  {
+//    action ONAY affects $self;
+//    action RED affects $self;
+//  }
+
+  //  save action ( features : instance ) CIKAR result [1..*] $self;
+  delete ( features : instance );
+
+
+
+  field ( readonly : update ) bukrs, belnr, Gjahr, buzei, rol, type, satir_tipi;
+
+  field ( readonly )
+  //  bldat,
+  //  budat,
+  //  ExchangeRate,
+  //  netdt,
+  //  dmbtr,
+  //  xblnr,
+  //  sgtxt,
+  //  bktxt,
+  //  waers,
+  //  onay_para,
+  wrbtr;
+  //  odenecek_tutar,
+  //  ValidityStartDate;
+
+  field ( features : instance )
+  tanitici;
+  //    tanitici_tanim,
+  //    iban,
+  //    ibanp,
+  //    purpose,
+  //    para_birimi,
+  //    note1,
+  //    onay_tutar;
+
+
+
+  determination calc_odenecek on modify { field ONAY_TUTAR; }
+
+  validation ibanp1 on save { create; field ibanp; }
+
+
+  //    draft action Edit with additional implementation;
+  //    draft action Activate optimized;
+  //    draft action Discard;
+  //    draft action Resume;
+  //    draft determine action Prepare;
+
+  //    association _ITEM { create; with draft; }
+  //
+  //  mapping for /prod/odeme_r_012
+  //    {
+  //      belnr   = belnr;
+  //      Gjahr   = Gjahr;
+  //      buzei   = buzei;
+  //      rol     = rol;
+  //      type    = type;
+  //      ibanp   = ibanp;
+  //    }
+  //
+}
+
+
+//define behavior for /PROD/VP_01_I_10 //alias <alias_name>
+//draft table /prod/vp_d_002
+//
+////late numbering
+////early numbering
+//lock dependent by _Header
+//authorization dependent by _Header
+//etag dependent by _Header
+////etag master <field_name>
+//{
+//  field ( readonly )
+//  bukrs,
+//  belnr,
+//  gjahr,
+//  buzei,
+//  rol,
+//  type,
+//  onay,
+//  odeme_tarih,
+//  tanitici_tanim,
+//  purpose,
+//  erdat,
+//  erzeit,
+//  uname;
+//
+//
+//  update;
+//  //  delete;
+//  association _Header { with draft; }projection;
+strict ( 2 );
+use draft;
+
+define behavior for ZPROD_ODEME_C_012 alias vp
+{
+
+  use update;
+
+  use action POPUP_RED;
+  use action ONAY;
+  use action RED;
+
+  use action Edit;
+  use action Resume;
+  use action Prepare;
+  use action Activate;
+  use action Discard;
+} bütün programım bu dediğin her şeyi yaptım ama yine de refresh atmadı 
